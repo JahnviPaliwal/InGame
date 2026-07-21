@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================
+   Theme tokens.
+   Light = white + light brown. Dark = greys + dark brown.
+   Every color in the app is one of: canvas (page bg), paper
+   (card/surface bg), ink (text/border, flips light<->dark),
+   brand-* (the brown accent), or signal (a teal reserved only
+   for "this is live right now" states). Toggling the `dark`
+   class on <html> (see ThemeContext) swaps every one of these
+   at once — no per-component dark: classes needed anywhere else.
+   ========================================================== */
+
+:root {
+  --color-canvas: 250 246 241; /* #FAF6F1 - warm off-white page background */
+  --color-paper: 255 255 255; /* #FFFFFF - card/surface background */
+  --color-ink: 43 36 32; /* #2B2420 - near-black warm text, used at various opacities */
+
+  --brand-50: 246 236 225; /* #F6ECE1 - soft badge background */
+  --brand-100: 238 220 200; /* #EEDCC8 - avatar placeholder background */
+  --brand-500: 169 113 62; /* #A9713E - light brown accent (buttons, links) */
+  --brand-600: 143 90 46; /* #8F5A2E - hover shade, darker */
+
+  --signal: 15 184 166; /* #0FB8A6 - "live now" teal: voice channels, story rings, recording */
+}
+
+.dark {
+  --color-canvas: 27 26 25; /* #1B1A19 - near-black grey page background */
+  --color-paper: 36 34 32; /* #242220 - dark grey card/surface background */
+  --color-ink: 231 227 221; /* #E7E3DD - off-white text, used at various opacities */
+
+  --brand-50: 58 42 29; /* #3A2A1D - soft dark-brown badge background */
+  --brand-100: 74 54 36; /* #4A3624 - avatar placeholder background */
+  --brand-500: 139 94 60; /* #8B5E3C - dark brown accent (buttons, links) */
+  --brand-600: 161 109 64; /* #A16D40 - hover shade, lighter (dark-mode hovers lighten, not darken) */
+
+  --signal: 52 228 201; /* #34E4C9 - brighter for visibility on dark backgrounds */
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink antialiased font-sans;
+    /* A faint dot-grid on the page background — a blueprint/HUD texture
+       instead of flat corporate grey. Subtle enough to sit behind text
+       everywhere without ever competing with it. */
+    background-image: radial-gradient(rgb(var(--color-ink) / 0.06) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  /* Every heading gets the angular display face — the one place
+     typography carries the app's personality; body text stays quiet
+     and legible everywhere else. */
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer components {
+  /* The signature shape: sharp (unrounded) corners with a bold colored
+     left edge, instead of the soft all-around-rounded card you'd find
+     everywhere else. IMPORTANT: no clip-path here — clip-path clips
+     *all* descendant rendering (dropdown menus, popovers, portals-aside),
+     which silently breaks things like a post's "..." menu. A left
+     border achieves the same "this is a distinct panel" signal safely.
+   */
+  .card {
+    @apply relative bg-paper border border-ink/10 border-l-4 border-l-brand-500 shadow-sm;
+  }
+}
