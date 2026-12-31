@@ -1,0 +1,213 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================
+   FOLD design system — "visual origami" + ultra-dark cyber UI.
+   Every color in the app is one of: canvas (page), paper (card),
+   ink (light text, used at opacities for secondary text / lines),
+   brand (cyber-cyan focus + active), or a fold-* accent. They are
+   CSS variables so a single place defines the whole look.
+   ========================================================== */
+
+:root,
+.dark {
+  --color-canvas: 9 13 22; /* #090D16 obsidian page background */
+  --color-paper: 18 24 36; /* #121824 charcoal cards / sidebars / panels */
+  --color-ink: 226 232 240; /* #E2E8F0 primary text (white-ish), secondary via opacity */
+
+  --fold-void: 7 11 18; /* #070B12 inputs, chat boxes, inset panels */
+  --fold-line: 30 41 59; /* #1E293B structural card edges & dividers */
+  --fold-orange: 139 92 246; /* kept as a name; FOLD now has ONE accent — violet #8B5CF6 — for CTAs, live, focus */
+  --fold-jade: 167 139 250; /* light violet: open slots / ready / success tint */
+  --fold-indigo: 109 76 214; /* deep violet for secondary actions */
+  --fold-violet: 139 92 246; /* #8B5CF6 */
+
+  --brand-50: 30 22 56; /* dark violet tint (badge / hover backgrounds) */
+  --brand-100: 46 33 84;
+  --brand-500: 150 112 250; /* #9670FA — the single accent: focus, nav, active tabs, links */
+  --brand-600: 176 148 252; /* hover shade */
+
+  --accent-soft: 196 181 253;
+  --grad-from: 109 76 214;
+  --grad-to: 139 92 246;
+  --accent-gradient: linear-gradient(135deg, #8b5cf6, #8b5cf6);
+
+  color-scheme: dark;
+}
+
+html {
+  background: rgb(var(--color-canvas));
+}
+
+body {
+  @apply bg-canvas font-sans text-ink antialiased;
+  background-image: radial-gradient(900px 420px at 50% -120px, rgb(var(--fold-violet) / 0.16), transparent 70%),
+    radial-gradient(600px 300px at 100% 0, rgb(var(--brand-500) / 0.05), transparent 70%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  @apply font-display uppercase tracking-wider;
+}
+
+::selection {
+  background: rgb(var(--brand-500) / 0.28);
+}
+
+/* slim dark scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--fold-line)) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--fold-line));
+}
+
+input,
+textarea,
+select {
+  color-scheme: dark;
+  background-color: rgb(var(--fold-void));
+}
+input[type="color"],
+input[type="checkbox"],
+input[type="radio"] {
+  background-color: transparent;
+}
+input::placeholder,
+textarea::placeholder {
+  color: rgb(var(--color-ink) / 0.35);
+}
+
+/* ---------- origami helpers ---------- */
+
+/* Small sheared corners for buttons, inputs and bubbles. */
+.clip-fold-sm {
+  border-radius: 4px;
+}
+
+/* Game-controller tile: folded shoulders on top, cut button corners and a
+   grip dip underneath. The outline (::before) and face (::after) carry the
+   shape, so .card-open cards can still show popovers outside their edge. */
+:root {
+  --pad-shape: polygon(0 18px, 4px 9px, 14px 3px, 30px 0, calc(100% - 30px) 0, calc(100% - 14px) 3px, calc(100% - 4px) 9px, 100% 18px, 100% calc(100% - 2px), calc(100% - 2px) 100%, calc(100% - 22px) 100%, calc(100% - 29px) calc(100% - 2px), calc(100% - 48px) calc(100% - 14px), 48px calc(100% - 14px), 29px calc(100% - 2px), 22px 100%, 10px calc(100% - 1px), 0 calc(100% - 6px));
+}
+@layer components {
+  .card { padding-bottom: 14px; }
+}
+.clip-fold,
+.card:not(.card-open) { clip-path: var(--pad-shape); }
+.card {
+  --edge: rgb(var(--fold-line));
+  position: relative;
+  isolation: isolate;
+}
+.card::before,
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--pad-shape);
+  pointer-events: none;
+}
+.card::before { background: var(--edge); transition: background 0.2s ease; }
+.card::after { inset: 1.5px; background: rgb(var(--color-paper)); }
+.card-open:hover,
+.card-open:focus-within { z-index: 30; }
+.card-cyan, .card-orange, .card-jade { --edge: rgb(var(--brand-500)); }
+.card-violet { --edge: rgb(var(--fold-violet)); }
+.card-hover:hover { --edge: rgb(var(--brand-500)); }
+
+/* Faceted tab: angled top-left, glowing color top border when active. */
+.fold-tab {
+  clip-path: polygon(10px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 10px);
+  border-top: 2px solid transparent;
+  color: rgb(var(--color-ink) / 0.55);
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.fold-tab:hover {
+  color: rgb(var(--color-ink));
+}
+.fold-tab[data-active="true"] {
+  color: #fff;
+  border-top-color: rgb(var(--brand-500));
+  background: linear-gradient(180deg, rgb(var(--brand-500) / 0.14), transparent 80%);
+}
+
+.fold-gradient {
+  background: linear-gradient(135deg, rgb(var(--grad-from)), rgb(var(--grad-to)));
+}
+
+.mono-data {
+  @apply font-mono text-[0.85rem] text-brand-500;
+}
+
+/* Thin neon rule under the top bar. */
+.neon-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--brand-500) / 0.55), rgb(var(--fold-violet) / 0.2), transparent);
+}
+
+/* default banner texture: faint angled grid */
+.bg-gradient-to-br.from-fold-indigo\/45 {
+  background-image: linear-gradient(135deg, rgb(var(--fold-violet) / 0.45), rgb(var(--fold-void)) 55%, rgb(var(--brand-500) / 0.25)),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 22px);
+}
+
+/* The user's accent (Settings > Colour). Text stays white on top of it. */
+.bg-accent {
+  background-image: var(--accent-gradient);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+:root[data-accent] .neon-rule { height: 2px; background: var(--accent-gradient); }
+
+/* Small controller outline for buttons; full-width bars stay rectangular. */
+.pad-btn {
+  min-height: 36px;
+  min-width: 40px;
+  padding: 5px max(14px, 0.9em) 11px;
+  clip-path: polygon(0 7px, 2px 4px, 4px 1px, 10px 0, calc(100% - 10px) 0, calc(100% - 4px) 1px, calc(100% - 2px) 4px, 100% 7px, 100% calc(100% - 2px), calc(100% - 2px) 100%, calc(100% - 6px) 100%, calc(100% - 8px) calc(100% - 2px), calc(100% - 13px) calc(100% - 7px), 13px calc(100% - 7px), 8px calc(100% - 2px), 6px 100%, 3px calc(100% - 1px), 0 calc(100% - 3px));
+}
+.pad-btn.w-9 { padding: 0 0 7px; }
+.pad-btn.w-full { clip-path: none; border-radius: 4px; padding-block: 8px; }
+
+/* Wide tiles (post bar) are plain rectangles. */
+.card.card-rect:not(.card-open) { clip-path: none; padding-bottom: 1rem; }
+.card.card-rect::before,
+.card.card-rect::after { clip-path: none; border-radius: 4px; }
+
+/* Matchmaking cards: heavier outline, and softly rounded buttons inside. */
+.card.event-card::after { inset: 2px; }
+.event-card .pad-btn {
+  min-height: 30px;
+  padding-block: 6px;
+  clip-path: none;
+  border-radius: 5px;
+}
+
+/* Profile entrance: info slides from the centre to the left, posts rise up.
+   "backwards" leaves no transform behind, so modals inside still cover the page. */
+@media (prefers-reduced-motion: no-preference) {
+  .profile-posts { animation: posts-rise 0.6s ease-out 0.25s backwards; }
+  @media (min-width: 1024px) {
+    .profile-info { animation: info-to-left 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  }
+}
+@keyframes info-to-left { from { transform: translateX(calc(min(50vw, 40rem) - 50% - 1rem)); } }
+@keyframes posts-rise { from { opacity: 0; transform: translateY(120px); } }
+
+/* Ring around the pictures of bonds, in the user's gradient. */
+.bond-ring { background-image: linear-gradient(135deg, rgb(var(--grad-from)), rgb(var(--grad-to)) 50%, rgb(var(--brand-600))); }
+:root[data-accent] .bond-ring { background-image: var(--accent-gradient); }
+
+.auth-card { animation: auth-in 0.5s ease-out backwards; }
+@keyframes auth-in { from { opacity: 0; transform: translateY(24px); } }
+@media (prefers-reduced-motion: reduce) { .auth-card { animation: none; } }
